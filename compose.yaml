@@ -1,0 +1,15 @@
+# MongoDB local para desenvolvimento.
+# Subir:  docker compose up -d
+# Parar:  docker compose down        (os dados ficam no volume)
+# Zerar:  docker compose down -v     (apaga o volume; o seed roda de novo no próximo start)
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: pokedex-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
