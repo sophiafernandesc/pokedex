@@ -8,7 +8,7 @@ Atividade 03 da disciplina Desenvolvimento e Integração de Aplicações Web (D
 
 ## Tela
 
-![A Pokédex rodando](./src/assets/images/img-pokedex.png)
+![A Pokédex rodando](./frontend/src/assets/images/img-pokedex.png)
 
 ## O que é
 
@@ -65,6 +65,7 @@ sempre dele.
 ## Executar
 
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
@@ -75,6 +76,7 @@ seguinte, como `5174`, se a 5173 estiver ocupada).
 ## Verificar
 
 ```bash
+cd frontend
 npm run typecheck   # tsc --noEmit
 npm run lint        # oxlint
 npm run build       # typecheck + build de produção em dist/
@@ -161,7 +163,7 @@ A chave secreta nunca entra no frontend.
 ## Organização
 
 ```text
-src/
+frontend/src/
 ├── components/
 │   ├── console/
 │   │   └── ConsoleLayout.tsx   # carcaça do DS: duas telas e dobradiça
