@@ -1,0 +1,44 @@
+### Chamadas prontas para testar a API (IntelliJ HTTP Client ou VS Code + REST Client).
+### Requer: docker compose up -d   e   ./mvnw spring-boot:run
+
+@api = http://localhost:8080/api
+
+### Lista todos os Pokémon
+GET {{api}}/pokemons
+
+### Busca um Pokémon pelo ID
+GET {{api}}/pokemons/25
+
+### Cadastra um Pokémon (tipos por ID: 4 = Grass)
+POST {{api}}/pokemons
+Content-Type: application/json
+
+{
+  "id": 152,
+  "name": "Chikorita",
+  "typeIds": [4],
+  "stats": { "hp": 45, "attack": 49, "defense": 65, "specialAttack": 49, "specialDefense": 65, "speed": 45 }
+}
+
+### Atualiza um Pokémon (o id do corpo precisa ser igual ao da URL)
+PUT {{api}}/pokemons/152
+Content-Type: application/json
+
+{
+  "id": 152,
+  "name": "Bayleef",
+  "typeIds": [4],
+  "stats": { "hp": 60, "attack": 62, "defense": 80, "specialAttack": 63, "specialDefense": 80, "speed": 60 }
+}
+
+### Remove um Pokémon
+DELETE {{api}}/pokemons/152
+
+### Erro 404
+GET {{api}}/pokemons/999
+
+### Erro 400 com os erros por campo
+POST {{api}}/pokemons
+Content-Type: application/json
+
+{ "id": 152, "name": "", "typeIds": [1, 2, 3], "stats": { "hp": 0 } }
