@@ -61,6 +61,20 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- O script fica na raiz do repositório (exigência da entrega) e entra no
+			     classpath como seed/Script_Pokedex.sql, sem precisar de uma segunda cópia. -->
+			<resource>
+				<directory>${project.basedir}/..</directory>
+				<includes>
+					<include>Script_Pokedex.sql</include>
+				</includes>
+				<targetPath>seed</targetPath>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
