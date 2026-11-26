@@ -2,6 +2,7 @@ import { usePokemonDescription } from '../hooks/usePokemonDescription'
 import type { Pokemon } from '../types/pokedex'
 import { formatPokedexNumber } from '../utils/pokemon'
 import FavoriteButton from './FavoriteButton'
+import PokemonActions from './PokemonActions'
 import PokemonSprite from './PokemonSprite'
 import StatsPanel from './StatsPanel'
 import TypeList from './TypeList'
@@ -9,6 +10,7 @@ import TypeList from './TypeList'
 type PokemonDetailsProps = {
   pokemon: Pokemon | null
   onEdit: (pokemon: Pokemon) => void
+  onRelease: (pokemon: Pokemon) => Promise<void>
 }
 
 /**
@@ -17,7 +19,7 @@ type PokemonDetailsProps = {
  * Número, nome, tipos e os seis atributos vêm da API (MongoDB).
  * A descrição é um complemento da PokéAPI
  */
-export default function PokemonDetails({ pokemon, onEdit }: PokemonDetailsProps) {
+export default function PokemonDetails({ pokemon, onEdit, onRelease }: PokemonDetailsProps) {
   const { description, status } = usePokemonDescription(pokemon?.id ?? null)
 
   if (!pokemon) {
@@ -52,18 +54,7 @@ export default function PokemonDetails({ pokemon, onEdit }: PokemonDetailsProps)
             <TypeList types={pokemon.types} />
           </div>
 
-          <div className="mt-2 flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                onEdit(pokemon)
-              }}
-              aria-label={`Edit ${pokemon.name}`}
-              className="rounded border border-edge-strong bg-surface px-2.5 py-1 text-xs font-bold text-ink-soft transition hover:bg-panel"
-            >
-              Edit
-            </button>
-          </div>
+          <PokemonActions key={pokemon.id} pokemon={pokemon} onEdit={onEdit} onRelease={onRelease} />
 
           <p className="mt-3 min-h-[2.5rem] text-xs leading-relaxed text-ink-muted">
             {status === 'loading' && <span className="italic text-ink-dim">Asking the PokéAPI…</span>}

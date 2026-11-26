@@ -66,3 +66,7 @@ export function createPokemon(pokemon: PokemonRequest): Promise<Pokemon> {
 export function updatePokemon(pokemon: PokemonRequest): Promise<Pokemon> {
   return sendJson('PUT', `/pokemons/${pokemon.id}`, pokemon)
 }
+
+export function deletePokemon(id: number): Promise<void> {
+  return request<void>(`/pokemons/${id}`, { method: 'DELETE' })
+}

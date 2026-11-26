@@ -90,6 +90,15 @@ function App() {
     closeEditor()
   }
 
+  async function handleRelease(pokemon: Pokemon) {
+    await pokedex.releasePokemon(pokemon.id)
+    setSelectedPokemonId(null)
+    // Um rascunho de edição desse Pokémon não teria mais o que salvar.
+    if (draft?.mode === 'edit' && draft.id === String(pokemon.id)) {
+      setDraft(null)
+    }
+  }
+
   const isPreviewing = mode === 'edit' && draft !== null
 
   return (
@@ -118,7 +127,7 @@ function App() {
                 {isPreviewing ? (
                   <PokemonPreview pokemon={previewFromDraft(draft, allTypes)} mode={draft.mode} />
                 ) : (
-                  <PokemonDetails pokemon={selectedPokemon} onEdit={handleEdit} />
+                  <PokemonDetails pokemon={selectedPokemon} onEdit={handleEdit} onRelease={handleRelease} />
                 )}
               </div>
             }

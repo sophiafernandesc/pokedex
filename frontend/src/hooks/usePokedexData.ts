@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createPokemon, fetchPokedex, updatePokemon } from '../services/api'
+import { ApiError, createPokemon, deletePokemon, fetchPokedex, updatePokemon } from '../services/api'
 import type { PokedexData, Pokemon, PokemonRequest } from '../types/pokedex'
 
 export type PokedexDataState = {
@@ -9,6 +9,8 @@ export type PokedexDataState = {
   retry: () => void
   /** Cadastra (POST) ou atualiza (PUT) e já reflete a resposta da API na lista. */
   savePokemon: (pokemon: PokemonRequest, mode: 'create' | 'edit') => Promise<Pokemon>
+  /** Exclui (DELETE) e remove da lista local. */
+  releasePokemon: (id: number) => Promise<void>
 }
 
 type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'success'; data: PokedexData }
@@ -62,10 +64,30 @@ export function usePokedexData(): PokedexDataState {
     return saved
   }, [])
 
+  const releasePokemon = useCallback(async (id: number) => {
+    try {
+      await deletePokemon(id)
+    } catch (error) {
+      // 404: já tinha sido excluído (outra aba, outra pessoa). O resultado desejado já existe.
+      if (!(error instanceof ApiError && error.status === 404)) {
+        throw error
+      }
+    }
+    setState((current) =>
+      current.status === 'success'
+        ? {
+            status: 'success',
+            data: { ...current.data, pokemon: current.data.pokemon.filter((pokemon) => pokemon.id !== id) },
+          }
+        : current,
+    )
+  }, [])
+
   return {
     data: state.status === 'success' ? state.data : null,
     status: state.status,
     retry,
     savePokemon,
+    releasePokemon,
   }
 }
