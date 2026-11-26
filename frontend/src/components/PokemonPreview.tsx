@@ -36,7 +36,7 @@ export default function PokemonPreview({ pokemon, mode }: PokemonPreviewProps) {
           </div>
 
           <p className="mt-3 text-xs italic leading-relaxed text-ink-dim">
-            {mode === 'create' ? 'New entry' : 'Editing'} — this preview updates as you type. Nothing is saved
+            {mode === 'create' ? 'New entry.' : 'Editing.'} This preview updates as you type. Nothing is saved
             until you press Save.
           </p>
         </div>
