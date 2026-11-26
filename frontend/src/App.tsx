@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import EditorPanel from './components/EditorPanel'
 import ModeTabs, { type ConsoleMode } from './components/ModeTabs'
 import PokedexStatus from './components/PokedexStatus'
 import PokemonDetails from './components/PokemonDetails'
 import PokemonList from './components/PokemonList'
+import PokemonPreview from './components/PokemonPreview'
 import RelatedPanel from './components/RelatedPanel'
 import SearchBar from './components/SearchBar'
 import ShinyToggle from './components/ShinyToggle'
@@ -18,7 +20,8 @@ import { useFavorites } from './hooks/useFavorites'
 import { usePokedexData } from './hooks/usePokedexData'
 import './css/App.css'
 import './css/pokemon.css'
-import type { PokedexData } from './types/pokedex'
+import type { PokedexData, Pokemon } from './types/pokedex'
+import { draftFromPokemon, draftToRequest, newDraft, previewFromDraft, type PokemonDraft } from './utils/draft'
 import { filterableTypes, indexPokemonById, selectPokemon, type SortValue } from './utils/pokemon'
 
 /** Valor estável enquanto a API não respondeu, para não recriar arrays a cada render. */
@@ -35,6 +38,8 @@ function App() {
   const [mode, setMode] = useState<ConsoleMode>('pokedex')
   const [isShiny, setIsShiny] = useState(false)
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false)
+  // Rascunho do formulário da aba Edit; fica aqui porque a tela superior mostra a prévia.
+  const [draft, setDraft] = useState<PokemonDraft | null>(null)
 
   const favoritesState = useFavorites()
 
@@ -64,6 +69,29 @@ function App() {
     setSelectedPokemonId(visiblePokemon[randomIndex].id)
   }
 
+  function handleCreate() {
+    setDraft(newDraft(allPokemon))
+    setMode('edit')
+  }
+
+  function handleEdit(pokemon: Pokemon) {
+    setDraft(draftFromPokemon(pokemon))
+    setMode('edit')
+  }
+
+  function closeEditor() {
+    setDraft(null)
+    setMode('pokedex')
+  }
+
+  async function handleSave(submitted: PokemonDraft) {
+    const saved = await pokedex.savePokemon(draftToRequest(submitted), submitted.mode)
+    setSelectedPokemonId(saved.id)
+    closeEditor()
+  }
+
+  const isPreviewing = mode === 'edit' && draft !== null
+
   return (
     <FavoritesContext.Provider value={favoritesState}>
       <ShinyContext.Provider value={isShiny}>
@@ -85,9 +113,13 @@ function App() {
               <div className="flex h-full min-h-0 flex-col">
                 <div className="screen-title flex items-center gap-2">
                   <span aria-hidden="true" className="pokeball-emblem pokeball-emblem--small" />
-                  Pokémon information
+                  {isPreviewing ? 'Preview' : 'Pokémon information'}
                 </div>
-                <PokemonDetails pokemon={selectedPokemon} />
+                {isPreviewing ? (
+                  <PokemonPreview pokemon={previewFromDraft(draft, allTypes)} mode={draft.mode} />
+                ) : (
+                  <PokemonDetails pokemon={selectedPokemon} onEdit={handleEdit} />
+                )}
               </div>
             }
             lowerScreen={
@@ -137,6 +169,13 @@ function App() {
                               setShowOnlyFavorites((current) => !current)
                             }}
                           />
+                          <button
+                            type="button"
+                            onClick={handleCreate}
+                            className="rounded border border-edge-strong bg-surface px-3 py-1.5 text-xs font-bold text-ink-soft transition hover:bg-panel"
+                          >
+                            + New
+                          </button>
                         </div>
                       </div>
 
@@ -177,6 +216,24 @@ function App() {
                         pokemonById={pokemonById}
                         selectedPokemonId={selectedPokemonId}
                         onSelectPokemon={setSelectedPokemonId}
+                      />
+                    </div>
+                  )}
+
+                  {mode === 'edit' && (
+                    <div
+                      role="tabpanel"
+                      id="panel-edit"
+                      aria-labelledby="tab-edit"
+                      className="flex min-h-0 flex-1 flex-col"
+                    >
+                      <EditorPanel
+                        draft={draft}
+                        types={allTypes}
+                        onDraftChange={setDraft}
+                        onSubmit={handleSave}
+                        onCancel={closeEditor}
+                        onCreate={handleCreate}
                       />
                     </div>
                   )}

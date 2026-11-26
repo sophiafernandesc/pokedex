@@ -1,4 +1,4 @@
-export type ConsoleMode = 'pokedex' | 'related' | 'trainers'
+export type ConsoleMode = 'pokedex' | 'related' | 'trainers' | 'edit'
 
 type ModeTabsProps = {
   mode: ConsoleMode
@@ -9,6 +9,7 @@ const TABS: { value: ConsoleMode; label: string }[] = [
   { value: 'pokedex', label: 'Pokédex' },
   { value: 'related', label: 'Related' },
   { value: 'trainers', label: 'Trainers' },
+  { value: 'edit', label: 'Edit' },
 ]
 
 export default function ModeTabs({ mode, onModeChange }: ModeTabsProps) {

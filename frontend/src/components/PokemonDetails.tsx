@@ -1,13 +1,14 @@
 import { usePokemonDescription } from '../hooks/usePokemonDescription'
 import type { Pokemon } from '../types/pokedex'
-import { STAT_LABELS, formatPokedexNumber, statTotal } from '../utils/pokemon'
+import { formatPokedexNumber } from '../utils/pokemon'
 import FavoriteButton from './FavoriteButton'
 import PokemonSprite from './PokemonSprite'
-import StatBar from './StatBar'
+import StatsPanel from './StatsPanel'
 import TypeList from './TypeList'
 
 type PokemonDetailsProps = {
   pokemon: Pokemon | null
+  onEdit: (pokemon: Pokemon) => void
 }
 
 /**
@@ -16,7 +17,7 @@ type PokemonDetailsProps = {
  * Número, nome, tipos e os seis atributos vêm da API (MongoDB).
  * A descrição é um complemento da PokéAPI
  */
-export default function PokemonDetails({ pokemon }: PokemonDetailsProps) {
+export default function PokemonDetails({ pokemon, onEdit }: PokemonDetailsProps) {
   const { description, status } = usePokemonDescription(pokemon?.id ?? null)
 
   if (!pokemon) {
@@ -51,6 +52,19 @@ export default function PokemonDetails({ pokemon }: PokemonDetailsProps) {
             <TypeList types={pokemon.types} />
           </div>
 
+          <div className="mt-2 flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                onEdit(pokemon)
+              }}
+              aria-label={`Edit ${pokemon.name}`}
+              className="rounded border border-edge-strong bg-surface px-2.5 py-1 text-xs font-bold text-ink-soft transition hover:bg-panel"
+            >
+              Edit
+            </button>
+          </div>
+
           <p className="mt-3 min-h-[2.5rem] text-xs leading-relaxed text-ink-muted">
             {status === 'loading' && <span className="italic text-ink-dim">Asking the PokéAPI…</span>}
             {status === 'success' && description !== null && description}
@@ -59,29 +73,14 @@ export default function PokemonDetails({ pokemon }: PokemonDetailsProps) {
             )}
             {status === 'error' && (
               <span className="italic text-ink-dim">
-                Description unavailable — no connection to the PokéAPI. The stats below come from the local file.
+                Description unavailable — no connection to the PokéAPI. The stats below come from the Pokédex server.
               </span>
             )}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 border-t border-edge pt-3">
-        <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="font-mono text-[0.65rem] font-bold uppercase tracking-wider text-ink-muted">
-            Stats
-          </h3>
-          <p className="font-mono text-[0.65rem] font-bold tabular-nums text-ink-muted">
-            Total {statTotal(pokemon)}
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          {STAT_LABELS.map((stat) => (
-            <StatBar key={stat.key} label={stat.label} value={pokemon.stats[stat.key]} />
-          ))}
-        </div>
-      </div>
+      <StatsPanel pokemon={pokemon} />
     </div>
   )
 }

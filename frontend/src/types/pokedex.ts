@@ -42,3 +42,14 @@ export type PokedexData = {
   pokemon: Pokemon[]
   trainers: Trainer[]
 }
+
+/**
+ * Corpo do POST e do PUT em /api/pokemons. Os tipos vão só como IDs:
+ * a API busca os nomes na coleção `types`.
+ */
+export type PokemonRequest = {
+  id: number
+  name: string
+  stats: PokemonStats
+  typeIds: number[]
+}
