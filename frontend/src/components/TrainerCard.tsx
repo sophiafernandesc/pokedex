@@ -1,10 +1,10 @@
-import { getPokemonById } from '../data/pokedex'
-import type { Trainer } from '../types/pokedex'
+import type { Pokemon, Trainer } from '../types/pokedex'
 import { formatPokedexNumber, groupPokemonIds } from '../utils/pokemon'
 import PokemonSprite from './PokemonSprite'
 
 type TrainerCardProps = {
   trainer: Trainer
+  pokemonById: ReadonlyMap<number, Pokemon>
   selectedPokemonId: number | null
   onSelectPokemon: (pokemonId: number) => void
 }
@@ -13,6 +13,7 @@ const BADGE_SLOTS = 8
 
 export default function TrainerCard({
   trainer,
+  pokemonById,
   selectedPokemonId,
   onSelectPokemon,
 }: TrainerCardProps) {
@@ -38,12 +39,13 @@ export default function TrainerCard({
 
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {team.map(({ id, count }) => {
-          const pokemon = getPokemonById(id)
+          const pokemon = pokemonById.get(id)
 
+          // O time guarda só IDs: um Pokémon excluído pela API continua referenciado aqui.
           if (!pokemon) {
             return (
               <li key={id} className="rounded border border-dashed border-edge px-2 py-1 text-xs text-ink-faint">
-                {formatPokedexNumber(id)} not in the file
+                {formatPokedexNumber(id)} not in the Pokédex
               </li>
             )
           }

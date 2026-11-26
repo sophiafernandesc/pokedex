@@ -1,4 +1,4 @@
-import type { Pokemon, StatKey } from '../types/pokedex'
+import type { Pokemon, PokemonType, StatKey } from '../types/pokedex'
 
 /** Maior valor de atributo da primeira geração (HP 250 de Chansey), com folga. */
 export const MAX_STAT = 255
@@ -95,8 +95,8 @@ export function selectPokemon(
 }
 
 /**
- * Agrupa IDs repetidos preservando a informação do JSON:
- * os três Koffing de Koga viram uma entrada com `count: 3`.
+ * Agrupa IDs repetidos preservando a informação dos dados:
+ * os três Venonat de Koga viram uma entrada com `count: 3`.
  */
 export function groupPokemonIds(pokemonIds: number[]): { id: number; count: number }[] {
   const counts = new Map<number, number>()
@@ -104,4 +104,19 @@ export function groupPokemonIds(pokemonIds: number[]): { id: number; count: numb
     counts.set(id, (counts.get(id) ?? 0) + 1)
   }
   return [...counts].map(([id, count]) => ({ id, count }))
+}
+
+/** Índice por ID para resolver os `pokemonIds` dos treinadores em O(1). */
+export function indexPokemonById(pokemonList: Pokemon[]): Map<number, Pokemon> {
+  return new Map(pokemonList.map((pokemon) => [pokemon.id, pokemon]))
+}
+
+/**
+ * Tipos oferecidos no filtro: a ordem vem da API, mas mantemos apenas os
+ * tipos que algum Pokémon realmente possui (a coleção também tem
+ * "Typeless" e "Dark", que nenhum Pokémon de Kanto usa).
+ */
+export function filterableTypes(types: PokemonType[], pokemonList: Pokemon[]): PokemonType[] {
+  const usedTypeIds = new Set(pokemonList.flatMap((pokemon) => pokemon.types.map((type) => type.id)))
+  return types.filter((type) => usedTypeIds.has(type.id))
 }

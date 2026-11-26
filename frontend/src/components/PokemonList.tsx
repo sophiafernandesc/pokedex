@@ -9,7 +9,7 @@ type PokemonListProps = {
 }
 
 /**
- * Renderiza a lista filtrada com `map()` e chaves estáveis (o ID do JSON).
+ * Renderiza a lista filtrada com `map()` e chaves estáveis (o ID do Pokémon).
  */
 export default function PokemonList({
   pokemonList,

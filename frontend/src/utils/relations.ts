@@ -74,7 +74,7 @@ function trainerGroups(
                 title: `On ${trainer.name}'s team`,
                 hint:
                     team.length === 0
-                        ? `${target.name} is ${trainer.name}'s only Pokémon in the file.`
+                        ? `${target.name} is ${trainer.name}'s only Pokémon in the Pokédex.`
                         : `Alongside ${target.name} on the team.`,
                 pokemon: team,
                 total: team.length,

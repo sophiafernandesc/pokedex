@@ -13,7 +13,7 @@ type PokemonDetailsProps = {
 /**
  * Tela superior do console: detalhes do Pokémon selecionado.
  *
- * Número, nome, tipos e os seis atributos vêm do JSON .
+ * Número, nome, tipos e os seis atributos vêm da API (MongoDB).
  * A descrição é um complemento da PokéAPI
  */
 export default function PokemonDetails({ pokemon }: PokemonDetailsProps) {
