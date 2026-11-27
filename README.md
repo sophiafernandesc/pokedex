@@ -263,6 +263,10 @@ cadastro.
 Seguindo o conceito de duas telas, a de baixo é a de **interação** e a de cima, a de
 **visualização**:
 
+<p align="center">
+  <img src="./frontend/src/assets/images/img-cadastro.png" alt="Cadastro de um Pokémon: o formulário na aba Edit, na tela inferior, e a prévia ao vivo do Togetic (#176), na tela superior" width="480">
+</p>
+
 - **+ New** (na barra da aba Pokédex) abre a aba **Edit** com o formulário vazio e o próximo
   número livre sugerido.
 - **Edit** (nos detalhes) abre o mesmo formulário preenchido. O número não pode ser alterado.
